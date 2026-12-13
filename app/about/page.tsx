@@ -1,0 +1,2 @@
+﻿export const metadata={title:'About'}
+export default function About(){return <article className="story"><h1>About Aescend</h1><p>Aescend is a collection of everyday menus for adults who train around work, school and family. We use US grocery ingredients and portions for one, so you can plan a day without doing the math for a family recipe.</p><h2>How to use a plan</h2><p>Choose a workout schedule, scan the four meals, then print your list. Bookmarks stay in this browser. The sample menus are general ideas and don’t prescribe a calorie or protein target.</p></article>}
