@@ -38,4 +38,3 @@ export function groceries(lines:string[]){
  return format(item)
  }),...extras]
 }
-

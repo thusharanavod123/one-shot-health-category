@@ -1,2 +1,3 @@
-﻿export const metadata={title:'Gym day prep guide'}
+﻿import {pageMeta} from '../../lib/seo'
+export const metadata=pageMeta('/prep-guide')
 export default function Guide(){return <article className="story"><h1>Prep for a gym day</h1><h2>Start with your schedule</h2><p>For an early session, choose a breakfast you can assemble the night before. For evening workouts, pack the snack with lunch and pick a dinner that uses the same grains.</p><h2>Shop once</h2><p>Open your plan and check the grocery list against your pantry. Ingredients labeled cooked are measured after cooking. Buy ready-cooked grains or allow extra time to prepare them.</p><h2>Pack by texture</h2><p>Put dressings in a small jar. Keep nuts, granola and crunchy toppings separate until you eat. Take an insulated bag with ice packs for chilled items.</p></article>}

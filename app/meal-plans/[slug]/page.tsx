@@ -1,4 +1,6 @@
-﻿import {plans} from '../../../lib/data'
+import {seo,absolute} from '../../../lib/seo'
+import Structured,{Breadcrumbs} from '../../structured'
+import {planBySlug} from '../../../lib/data'
 import {groceries,ingredient} from '../../../lib/ingredients'
 import {notFound} from 'next/navigation'
 import {Save,Print} from '../../ui'
@@ -6,24 +8,26 @@ import Checklist from '../../checklist'
 import Link from 'next/link'
 
 import Photo from '../../photo'
-import {sample} from '../../../lib/sample'
-export function generateStaticParams(){
- if(process.env.NEXT_PUBLIC_SUPABASE_URL)return []
- return sample.map(({slug})=>({slug}))
-}
 type Props={params:Promise<{slug:string}>}
 async function find({params}:Props){
  const {slug}=await params
- return (await plans()).find(p=>p.slug===slug)??notFound()
+ return await planBySlug(slug)??notFound()
 }
 export async function generateMetadata(props:Props){
  const plan=await find(props)
- return {title:plan.title,description:plan.summary}
+ return seo('/meal-plans/'+plan.slug,plan.title+' Meal Plan',
+  plan.minutes+' minutes of active prep for one adult. '+plan.summary,plan.image)
 }
 export default async function Day(props:Props){
  const p=await find(props)
  const items=groceries(p.meals.flatMap(m=>m.ingredients))
  return <article className="day">
+ <Breadcrumbs section="meal-plans" title={p.title} slug={p.slug}/>
+ <Structured data={{
+   '@type':'ItemList',name:p.title,description:p.summary,url:absolute('/meal-plans/'+p.slug),
+   image:absolute('/images/'+p.image+'.jpg'),numberOfItems:p.meals.length,
+   itemListElement:p.meals.map((meal,i)=>({'@type':'ListItem',position:i+1,name:meal.name}))
+ }}/>
  <Link className="back" href="/meal-plans">← All meal plans</Link>
  <div className="intro">
  <div><b>{p.tag}</b><h1>{p.title}</h1>
@@ -41,4 +45,3 @@ export default async function Day(props:Props){
  </div>
  </article>
 }
-

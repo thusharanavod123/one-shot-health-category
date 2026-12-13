@@ -28,6 +28,11 @@ export default function Footer() {
           <Link href="/about">About Aescend</Link>
         </div>
       </div>
+      <div className="footerPolicy">
+        <Link href="/contact">Contact</Link>
+        <Link href="/privacy">Privacy policy</Link>
+        <Link href="/disclaimer">Disclaimer</Link>
+      </div>
       <div className="footerBase">
         <span>© {new Date().getFullYear()} Aescend</span>
         <a href="#top">Back to top
@@ -37,3 +42,4 @@ export default function Footer() {
     </footer>
   )
 }
+

@@ -1,7 +1,14 @@
 ﻿import './style.css'
 import Footer from './footer'
 import {Header} from './ui'
-export const metadata={title:{default:'Aescend | Gym Meal Plans for Adults',template:'%s | Aescend'},description:'Simple full-day meal plans for adults who train. Get prep instructions, US measurements and printable grocery lists.'}
+import {origin} from '../lib/seo'
+import type {Metadata} from 'next'
+export const metadata:Metadata={
+ title:'Aescend',
+ verification:origin && process.env.GOOGLE_SITE_VERIFICATION?.trim() ? {google:process.env.GOOGLE_SITE_VERIFICATION.trim()} : undefined,
+ metadataBase:origin?new URL(origin):null,
+ robots:origin?undefined:{index:false,follow:false}
+}
 import localFont from 'next/font/local'
 
 const poppins=localFont({
@@ -15,5 +22,4 @@ const poppins=localFont({
 export default function Layout({children}:{children:React.ReactNode}){
  return <html lang="en-US"><body id="top" className={poppins.className}><Header/><main>{children}</main><Footer/></body></html>
 }
-
 
