@@ -5,6 +5,12 @@ import {Save,Print} from '../../ui'
 import Checklist from '../../checklist'
 import Link from 'next/link'
 
+import Photo from '../../photo'
+import {sample} from '../../../lib/sample'
+export function generateStaticParams(){
+ if(process.env.NEXT_PUBLIC_SUPABASE_URL)return []
+ return sample.map(({slug})=>({slug}))
+}
 type Props={params:Promise<{slug:string}>}
 async function find({params}:Props){
  const {slug}=await params
@@ -25,7 +31,7 @@ export default async function Day(props:Props){
  <p>{p.summary}</p>
  <div className="actions"><Save slug={p.slug} large/><Print/><a href="#groceries">Grocery list ↓</a></div>
  </div>
- <img src={'/images/'+p.image+'.jpg'} alt=""/>
+ <Photo id={p.image} kind="detail"/>
  </div>
  <div className="schedule">
  <div>{p.meals.map((m,i)=><section key={i}><b>{['Breakfast','Lunch','Snack','Dinner'][i]}</b><h2>{m.name}</h2>
@@ -35,3 +41,4 @@ export default async function Day(props:Props){
  </div>
  </article>
 }
+

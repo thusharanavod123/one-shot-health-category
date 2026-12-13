@@ -1,5 +1,6 @@
 ﻿'use client'
-import {useState,useEffect} from 'react'
+import Photo from './photo'
+import {Suspense,useState,useEffect} from 'react'
 import Link from 'next/link'
 import {usePathname,useSearchParams} from 'next/navigation'
 import type {Plan} from '../lib/sample'
@@ -32,7 +33,7 @@ export function Hero({plans}:{plans:Plan[]}){
  const p=slides[index]||plans[0]
  if(!p)return null
  return <section className="hero">
- <img className="heroPic" src={'/images/'+p.image+'.jpg'} alt="" fetchPriority="high"/>
+ <Photo id={p.image} kind="hero"/>
  <div className="copy"><div className="label">Gym meal plans</div>
  <h1>Eat well.<br/><span>Train stronger.</span></h1>
  <p>Simple, protein-rich meal plans built around your workouts, your schedule, and real life.</p>
@@ -55,8 +56,15 @@ export function Save({slug,large=false}:{slug:string,large?:boolean}){
  return <button onClick={toggle} className={large?'pill':'save'} aria-label={'Save '+slug} aria-pressed={on}><Icon name="bookmark"/>{large&&(on?'Saved':'Save plan')}</button>
 }
 export function Print(){return <button className="pill" onClick={()=>window.print()}>Print plan & list</button>}
-export function Collection({plans,full=false}:{plans:Plan[],full?:boolean}){
- const params=useSearchParams(),saved=useSaved(),only=full&&params.has('saved')
+type CollectionProps={plans:Plan[],full?:boolean}
+export function Collection(props:CollectionProps){
+ return <Suspense fallback={<PlanList {...props} query=""/>}><Filtered {...props}/></Suspense>
+}
+function Filtered(props:CollectionProps){
+ return <PlanList {...props} query={useSearchParams().toString()}/>
+}
+function PlanList({plans,full=false,query}:CollectionProps & {query:string}){
+ const params=new URLSearchParams(query),saved=useSaved(),only=full&&params.has('saved')
  const tag=params.get('tag')||'All plans',q=full?params.get('q')||'':''
  function change(k:string,v:string){
  const next=new URLSearchParams(params.toString())
@@ -70,9 +78,10 @@ export function Collection({plans,full=false}:{plans:Plan[],full?:boolean}){
  <div className="filters">{['All plans',...Array.from(new Set(plans.map(p=>p.tag))).sort()].map(t=><button key={t} aria-pressed={tag===t} onClick={()=>change('tag',t==='All plans'?'':t)}>{t}</button>)}</div></div>
  {full&&<input type="search" autoFocus={params.has('search')} aria-label="Search meal plans" placeholder="Search by meal or ingredient…" value={q} onChange={e=>change('q',e.target.value)}/>}
  <div className="grid">{shown.map(p=><article key={p.slug}><Link href={'/meal-plans/'+p.slug}>
- <div className="cover"><span>{p.tag}</span><img loading="lazy" src={'/images/'+p.image+'.jpg'} alt=""/></div>
+ <div className="cover"><span>{p.tag}</span><Photo id={p.image} kind="card"/></div>
  <div className="meta"><Icon name="time"/>{p.minutes} min prep · 4 meals</div><h3>{p.title}</h3></Link><Save slug={p.slug}/></article>)}</div>
  {!shown.length&&<p>{only&&!saved.length?'Bookmark a meal plan to save it on this device.':'No matching plans.'} <Link className="underline" href="/meal-plans">Browse all plans</Link></p>}
  </section>
 }
+
 

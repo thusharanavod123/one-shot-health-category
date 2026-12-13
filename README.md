@@ -14,3 +14,4 @@ If both Supabase settings are empty, the site uses lib/sample.ts. A partial conf
 ## Launch checklist
 
 Verify photo permissions, portions, ingredient wording, prep times and author information. Add a real domain, sitemap, contact page, privacy disclosures and applicable consent controls before enabling advertising. No analytics or ads run in this version.
+Run node scripts/photos.cjs after adding or replacing numbered JPGs, then rebuild. WebP derivatives are required for all photos. Rebuild when switching from sample data to Supabase.
