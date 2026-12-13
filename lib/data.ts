@@ -33,10 +33,11 @@ export const planBySlug=cache(async (slug:string):Promise<Plan|null>=>{
 export type PostSummary={slug:string,title:string,summary:string,author:string,image:number,published_at:string}
 type Post=PostSummary & {body:string,plans:{slug:string,title:string}|null}
 const postFields='slug,title,summary,author,image,published_at'
-export const posts=cache(async ():Promise<PostSummary[]>=>{
+export const posts=cache(async (limit?:number):Promise<PostSummary[]>=>{
  const db=await database()
  if(!db)return []
- const {data,error}=await db.from('posts').select(postFields).eq('published',true).order('published_at',{ascending:false})
+ const query=db.from('posts').select(postFields).eq('published',true).order('published_at',{ascending:false})
+ const {data,error}=await (limit?query.limit(limit):query)
  if(error)throw Error(error.message)
  return data
 })
@@ -49,3 +50,4 @@ export const postBySlug=cache(async (slug:string):Promise<Post|null>=>{
  if(error)throw Error(error.message)
  return data
 })
+

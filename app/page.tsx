@@ -1,9 +1,16 @@
-﻿import {plans} from '../lib/data'
+﻿import {plans,posts} from '../lib/data'
 import {Hero,Collection} from './ui'
 import {pageMeta,absolute} from '../lib/seo'
 import Structured from './structured'
+import HomeReading from './home-reading'
+
 export const metadata=pageMeta('/')
 export default async function Home(){
- const data=await plans()
- return <><Structured data={{'@type':'WebSite',name:'Aescend',url:absolute('/')}}/><Hero plans={data}/><Collection plans={data}/></>
+ const [data,articles]=await Promise.all([plans(),posts(3)])
+ return <>
+  <Structured data={{'@type':'WebSite',name:'Aescend',url:absolute('/')}}/>
+  <Hero plans={data}/>
+  <Collection plans={data}/>
+  <HomeReading articles={articles}/>
+ </>
 }

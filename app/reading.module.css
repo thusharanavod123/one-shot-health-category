@@ -1,0 +1,36 @@
+﻿.reading{margin-top:clamp(40px,6vw,80px);display:grid;gap:clamp(42px,6vw,80px);overflow-wrap:anywhere}
+.reading section{min-width:0}
+.reading h2,.reading h3{line-height:1.22}
+.reading h2{font-size:clamp(27px,3vw,42px)}
+.reading p{font-size:15px;font-weight:400;color:#465d51;margin-top:10px}
+.heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.heading a,.more{font-size:15px;color:#265b3b}
+.heading a:hover,.reading article a:hover h3{text-decoration:underline;text-underline-offset:4px}
+.feature a{margin-top:24px;background:#eaf1e3;border-radius:22px;display:grid;grid-template-columns:40% 1fr;align-items:center;overflow:hidden}
+.feature a>div:first-child{height:100%;width:100%;aspect-ratio:1.8;border-radius:0}
+.feature a>div+div{padding:clamp(22px,3vw,44px)}
+.feature a>div+div>div{margin-top:0}
+.feature h3{font-size:clamp(24px,2.4vw,34px)}
+.more{display:inline-block;margin-top:18px}
+.tips{background:#102e24;color:white;border-radius:24px;padding:clamp(24px,4vw,54px)}
+.tips ol{list-style:none;padding:0;margin:30px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
+.tips li{border-top:1px solid #ffffff47;padding-top:20px}
+.tips span{display:block;color:#d4fa88;font-weight:600;margin-bottom:16px}
+.tips h3{font-size:21px}
+.tips p{color:#e2ece4}
+.faq{display:grid;grid-template-columns:1fr 1.9fr;gap:7%}
+.faq details{border-top:1px solid #c8d4c9}
+.faq details:last-child{border-bottom:1px solid #c8d4c9}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;font-weight:600;padding:20px 0;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:'+';font-size:24px;font-weight:400;line-height:1}
+.faq details[open] summary:after{content:'−'}
+.faq p{margin:0 28px 22px 0}
+@media(max-width:760px){
+ .tips ol,.faq{grid-template-columns:1fr;gap:22px}
+ .tips span{margin-bottom:8px}
+ .feature a{grid-template-columns:1fr}
+ .feature a>div:first-child{height:auto}
+ .faq summary{font-size:15px}
+ .heading a{padding:8px 0}
+}
