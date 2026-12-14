@@ -39,3 +39,12 @@
 
 
 .studio input[type=checkbox]{display:inline-block;width:auto;margin-right:8px;accent-color:#24563d}
+
+.studio .switches{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.studio .switches{padding:6px;background:#e9efe3;border-radius:22px}
+.studio .switches a{padding:12px 16px;border-radius:18px;flex:1;text-align:center;white-space:nowrap}
+.studio .switches a:hover{background:#fff;text-decoration:none}
+.studio .switches a[aria-current]{background:#163c2b;color:white}
+.studio .switches a:active{opacity:.75}
+@media(max-width:600px){.studio .switches a{font-size:13px;padding:10px 5px}}
+@media(min-width:621px){.studio .productTools{grid-template-columns:2fr 1fr auto}}

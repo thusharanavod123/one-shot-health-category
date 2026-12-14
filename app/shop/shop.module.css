@@ -8,7 +8,7 @@
 .banner p,.detail p{line-height:1.75;max-width:55ch}
 .art{display:flex;align-items:center;justify-content:center;aspect-ratio:1.2;background:#e9efe3;border-radius:20px;overflow:hidden;min-width:0}
 .art img{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 8px 10px #16342526);transition:transform .3s}
-.card a{display:flex;flex-direction:column;height:100%}
+.card{display:flex;flex-direction:column}.card h3 a{font:inherit}.card h3 a:hover{text-decoration:underline}
 .card p{font-weight:400;color:#506558;margin:8px 0 20px}
 .line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:auto}
 .card .line{border-top:1px solid #ccd7ca;padding-top:16px}
@@ -17,8 +17,8 @@
 .detail{grid-template-columns:1fr 1fr;align-items:start;gap:6%;margin:32px 0 56px}
 .detail .art{aspect-ratio:1}
 .detail strong{display:block;margin-top:20px;font-size:24px}
-.detail a{margin:16px 0;background:#17392d;color:white}
-.detail a:hover{background:#316446}
+.line .buy,.detail a:global(.cta){padding:12px 22px;border-radius:28px;background:#17392d;color:white}.detail a:global(.cta){margin:16px 0;background:#17392d;color:white}
+.line .buy:hover,.detail a:global(.cta):hover{background:#316446}
 .detail small{display:block;color:#506558}
 .description{white-space:pre-line;border-top:1px solid #ccd7ca;padding-top:20px}
 @media(max-width:760px){.banner,.detail{grid-template-columns:1fr;gap:0}.banner img{height:180px}.detail .art{aspect-ratio:1.4;margin-bottom:24px}}

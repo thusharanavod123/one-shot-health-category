@@ -23,7 +23,7 @@ export default async function Detail(props:Props){
  return <>
   <Link href="/shop">← All downloads</Link>
   <section className={styles.detail}>
-   <Artwork p={p}/>
+   {p.demo?<Artwork p={p}/>:<a href={'/buy/'+p.slug} aria-label={'Buy '+p.title+' on Gumroad'}><Artwork p={p}/></a>}
    <div>
     <span>{p.category}</span>
     <h1>{p.title}</h1>
@@ -34,8 +34,8 @@ export default async function Detail(props:Props){
      <a className="cta" download href="/aescend-weekly-planner.pdf">Download PDF · A4 ↓</a>
      <a className="underline" download href="/aescend-weekly-planner-letter.pdf">Download US Letter PDF ↓</a>
     </>:p.demo?<p className={styles.notice}>Demo product · Checkout unavailable</p>:<>
-    <a className="cta" href={p.gumroad_url} target="_blank" rel="noopener noreferrer">Buy on Gumroad ↗</a>
-    <small>Checkout opens in a new tab. Gumroad delivers your download.</small></>}
+    <a className="cta" href={'/buy/'+p.slug}>Buy on Gumroad ↗</a>
+    <small>Gumroad handles checkout and delivers your download.</small></>}
     {p.description&&<p className={styles.description}>{p.description}</p>}
    </div>
   </section>

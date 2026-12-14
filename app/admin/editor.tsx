@@ -1,7 +1,7 @@
 import {gumroad,validImage} from '../../lib/product'
-﻿import type {SupabaseClient} from '@supabase/supabase-js'
-import {useState,type FormEvent} from 'react'
-import type {Entry,Menu,Row,Kind} from './dashboard'
+import type {SupabaseClient} from '@supabase/supabase-js'
+import {useEffect,useState,type FormEvent} from 'react'
+import type {Entry,Menu,Row,Kind,Listing} from './dashboard'
 
 const slots=['Breakfast','Lunch','Snack','Dinner']
 function slugify(value:string){
@@ -11,9 +11,10 @@ function localDate(value:string){
  const date=new Date(value)
  return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16)
 }
-type Props={db:SupabaseClient,kind:Kind,row:Row|null,plans:Menu[],posts:Entry[],finish:(note:string)=>void,cancel:()=>void}
+type Props={localSave?:(value:Listing|null)=>string,db:SupabaseClient,kind:Kind,row:Row|null,plans:Menu[],posts:Entry[],finish:(note:string)=>void,cancel:()=>void}
 
-export default function Editor({db,kind,row,plans,posts,finish,cancel}:Props){
+export default function Editor({localSave,db,kind,row,plans,posts,finish,cancel}:Props){
+ useEffect(()=>{window.scrollTo(0,0)},[])
  const [busy,setBusy]=useState(false)
  const [error,fail]=useState('')
  const [slug,setSlug]=useState(row?.slug||'')
@@ -27,6 +28,7 @@ export default function Editor({db,kind,row,plans,posts,finish,cancel}:Props){
  function close(){if(!dirty||confirm('Discard unsaved edits?'))cancel()}
  async function remove(){
   if(!row||!confirm('Permanently delete “'+row.title+'”? This cannot be undone.'))return
+  if(localSave){fail(localSave(null));return}
   setBusy(true)
   const result=await db.from(kind).delete().eq('id',row.id).eq('updated_at',row.updated_at).select('id').single()
   if(result.error){fail('Could not delete. Refresh the library and check your access.');setBusy(false)}
@@ -62,6 +64,11 @@ export default function Editor({db,kind,row,plans,posts,finish,cancel}:Props){
    published_at:date?new Date(date).toISOString():scheduled?null:post?.published_at||null
   }
   if(!published&&row?.published&&!confirm('Move this item to drafts and remove it from public pages?'))return
+  if(localSave){
+   if(!get('category')||!get('price')){fail('Enter a category and display price.');return}
+   fail(localSave({...values,id:row?.id??Date.now(),updated_at:new Date().toISOString()} as Listing))
+   return
+  }
   setBusy(true);fail('')
   const table=db.from(kind)
   const request=row?table.update(values).eq('id',row.id).eq('updated_at',row.updated_at):table.insert(values)
@@ -72,8 +79,9 @@ export default function Editor({db,kind,row,plans,posts,finish,cancel}:Props){
   }else finish(!published?'Draft saved.':date?'Article scheduled.':'Published.')
  }
  return <form className="editor" onSubmit={submit} onChange={()=>mark(true)}>
- <button type="button" disabled={busy} onClick={close}>← Content library</button>
+ <button type="button" disabled={busy} onClick={close}>← {kind==='products'?'Digital products':kind==='plans'?'Meal plans':'Blog posts'}</button>
  <h1>{row?'Edit':'New'} {kind==='plans'?'meal plan':kind==='products'?'product':'article'}</h1>
+ {localSave&&<p role="status">Demo mode. Changes stay in this browser and do not affect the shop.</p>}
  <fieldset disabled={busy}>
  <label>Title<input required name="title" defaultValue={row?.title} onChange={e=>{if(!manual)setSlug(slugify(e.target.value))}}/></label>
  <label>URL slug<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" value={slug} onChange={e=>{setManual(true);setSlug(e.target.value)}}/></label>
@@ -84,6 +92,7 @@ export default function Editor({db,kind,row,plans,posts,finish,cancel}:Props){
  <label>Cover image URL (overrides photo above)<input type="url" name="cover" defaultValue={product?.cover}/></label>
  <label>Category<input required name="category" placeholder="Meal planner" defaultValue={product?.category}/></label>
  <label>Display price including currency<input required name="price" placeholder="US$9.99" defaultValue={product?.price}/></label>
+ <p>Keep the price in sync with Gumroad. Upload paid files directly to Gumroad.</p>
  <label>Gumroad product URL<input type="url" name="gumroad_url" placeholder="https://yourstore.gumroad.com/l/guide" defaultValue={product?.gumroad_url}/></label>
  <label>Description and contents<textarea name="description" rows={7} defaultValue={product?.description}/></label>
  <label>Preview image URLs, one per line<textarea name="previews" rows={4} defaultValue={product?.previews.join('\n')}/></label>
@@ -111,7 +120,7 @@ export default function Editor({db,kind,row,plans,posts,finish,cancel}:Props){
  </>}
  {error&&<p role="alert">{error}</p>}
  <div className="bar"><button type="submit" value="draft">{row?.published?'Move to draft':'Save draft'}</button>
- <button className="primary" type="submit" value="publish">{busy?'Saving…':'Publish'}</button>
+ <button className="primary" type="submit" value="publish">{busy?'Saving…':row?.published?'Save changes':'Publish'}</button>
  {row&&<button type="button" className="remove" onClick={remove}>Delete</button>}</div>
  </fieldset></form>
 }

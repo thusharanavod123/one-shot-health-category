@@ -14,13 +14,16 @@ export function Artwork({p}:{p:Product}){
 export function Catalog({items}:{items:Product[]}){
  return <div className="grid">{items.map(p=>
   <article key={p.slug} className={styles.card}>
-   <Link href={'/shop/'+p.slug}>
+   <a href={p.demo?'/shop/'+p.slug:'/buy/'+p.slug} aria-label={(p.demo?'Preview ':'Buy ')+p.title}>
     <Artwork p={p}/>
-    <div className="meta">{p.demo&&'Demo · '}{p.category}</div>
-    <h3>{p.title}</h3>
-    <p>{p.summary}</p>
-    <div className={styles.line}><strong>{p.price}</strong><span>View details →</span></div>
-   </Link>
+   </a>
+   <div className="meta">{p.demo&&'Demo · '}{p.category}</div>
+   <h3><Link href={'/shop/'+p.slug}>{p.title}</Link></h3>
+   <p>{p.summary}</p>
+   <div className={styles.line}><strong>{p.price}</strong>
+    {p.demo?<Link href={'/shop/'+p.slug}>View details →</Link>:
+     <a className={styles.buy} href={'/buy/'+p.slug} aria-label={'Buy '+p.title+' on Gumroad'}>Buy now ↗</a>}
+   </div>
   </article>
  )}</div>
 }

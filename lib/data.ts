@@ -67,3 +67,13 @@ export const products=cache(async ():Promise<Product[]>=>{
  }
  return data.length?data.filter(p=>gumroad.test(p.gumroad_url)):fallback
 })
+
+export async function checkoutUrl(slug:string){
+ if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))return null
+ const db=await database()
+ if(!db)return null
+ const {data,error}=await db.from('products').select('gumroad_url')
+  .eq('published',true).eq('slug',slug).maybeSingle()
+ if(error&&error.code!=='PGRST205'&&error.code!=='42P01')throw Error(error.message)
+ return data&&gumroad.test(data.gumroad_url)?new URL(data.gumroad_url).href:null
+}

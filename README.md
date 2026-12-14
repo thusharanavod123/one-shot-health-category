@@ -43,10 +43,12 @@ Run node scripts/seo-test.mjs with Node 24 against a running sample preview on p
 
 ## Digital products
 
-Apply supabase/migrations/004_products.sql once after migration 003 in the Supabase SQL editor. Open /admin → Digital products → New product. Save as a draft while preparing the listing.
+Apply supabase/migrations/004_products.sql once after migration 003 in the Supabase SQL editor. Open /admin/products → New product. Save as a draft while preparing the listing.
 
 Host the paid file on Gumroad. Paste the HTTPS product link (https://yourstore.gumroad.com/l/guide), enter the price including currency and choose a cover photo or paste a public HTTPS image URL. Use only public sample images for previews. Prices are maintained manually. Set homepage placement and select related articles or plans, then publish. Recheck recommendations if you change a related page's slug.
 
-Verify /shop and the product page, then open Buy on Gumroad and confirm the destination and price. Moving a listing to drafts hides it on Aescend only. Manage orders and product availability separately on Gumroad.
+Verify /shop and the product page, then test the cover and Buy now button, and confirm the destination and price. Both use /buy/[slug] to redirect to the current published Gumroad listing. The destination is visible once the browser follows the redirect. Moving a listing to drafts hides it on Aescend only. Manage orders and product availability separately on Gumroad.
 
 In development (npm run dev), an empty shop shows six read-only demo products with checkout disabled. Publishing a real listing hides the samples. Production builds omit the sample listings.
+
+The shared admin navigation switches between /admin, /admin/posts and /admin/products. Filters and in-progress edits persist across these sections until reload or sign-out. When migration 004 is missing, the development server offers a browser-only practice catalog after editor sign-in. Practice changes never sync to Supabase or the storefront. Refresh after migration to switch to the live catalog.

@@ -12,7 +12,7 @@ export default async function Shop(){
    <div>
     <span>Aescend shop</span>
     <h1>Digital downloads</h1>
-    {items[0]?.demo?<p>Preview our sample PDF collection. These demo products are not available for purchase.</p>:items.length?<p>Choose a guide or printable and preview it here. Gumroad handles checkout and delivers your files.</p>:<>
+    {items[0]?.demo?<p>Preview our sample PDF collection. These demo products are not available for purchase.</p>:items.length?<p>Select a cover or Buy now to check out on Gumroad. Select the title for details.</p>:<>
      <p>Our first collection of PDF guides and meal planners is coming soon. In the meantime, try a free meal plan with a printable grocery list.</p>
      <Link className="cta" href="/meal-plans">Browse free meal plans →</Link>
     </>}

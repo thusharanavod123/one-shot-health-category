@@ -1,11 +1,4 @@
-﻿import Dashboard from './dashboard'
-import './admin.css'
+export const metadata={title:'Meal plans | Aescend Admin'}
 
-export const metadata={
- title:'Editorial dashboard | Aescend',
- robots:{index:false,follow:false}
-}
-
-export default function Admin(){
- return <div className="studio"><Dashboard/></div>
-}
+// The shared layout keeps editor state mounted while the section changes.
+export default function Section(){return null}
