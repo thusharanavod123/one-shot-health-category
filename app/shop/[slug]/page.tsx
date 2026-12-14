@@ -29,7 +29,11 @@ export default async function Detail(props:Props){
     <h1>{p.title}</h1>
     <p>{p.summary}</p>
     <strong>{p.price}</strong>
-    {p.demo?<p className={styles.notice}>Demo product · Checkout unavailable</p>:<>
+    {p.demo&&p.slug==='demo-weekly-prep-planner'?<>
+     <p className={styles.notice}>Free sample · 3 printable pages</p>
+     <a className="cta" download href="/aescend-weekly-planner.pdf">Download PDF · A4 ↓</a>
+     <a className="underline" download href="/aescend-weekly-planner-letter.pdf">Download US Letter PDF ↓</a>
+    </>:p.demo?<p className={styles.notice}>Demo product · Checkout unavailable</p>:<>
     <a className="cta" href={p.gumroad_url} target="_blank" rel="noopener noreferrer">Buy on Gumroad ↗</a>
     <small>Checkout opens in a new tab. Gumroad delivers your download.</small></>}
     {p.description&&<p className={styles.description}>{p.description}</p>}
