@@ -24,7 +24,7 @@ export function Header(){
  },[])
  return <header onClick={e=>{if((e.target as HTMLElement).closest('a'))set(false)}}>
  <Link className="logo" href="/"><svg viewBox="0 0 40 36"><path d="M0 33 17 3h8L8 33zm13 0 14-25 13 25h-9l-4-9-5 9z"/></svg>Aescend</Link>
- <nav className={menu?'visible':''}>{[['/','Home'],['/meal-plans','Meal Plans'],['/blog','Blog'],['/prep-guide','Prep Guide'],['/about','About']].map(([url,text])=><Link key={url} className={(url===path||(url!=='/'&&path.startsWith(url+'/')))?'active':''} href={url}>{text}</Link>)}</nav>
+ <nav className={menu?'visible':''}>{[['/','Home'],['/meal-plans','Meal Plans'],['/blog','Blog'],['/prep-guide','Prep Guide'],['/shop','Shop'],['/about','About']].map(([url,text])=><Link key={url} className={(url===path||(url!=='/'&&path.startsWith(url+'/')))?'active':''} href={url}>{text}</Link>)}</nav>
  <div className="actions"><Link aria-label="Search" href="/meal-plans?search=1"><Icon name="search"/></Link><Link className="pill" href="/meal-plans?saved=1"><Icon name="bookmark"/>Saved</Link><button aria-label="Menu" aria-expanded={menu} className="menu" onClick={()=>set(!menu)}><Icon name="menu"/></button></div></header>
 }
 export function Hero({plans}:{plans:Plan[]}){

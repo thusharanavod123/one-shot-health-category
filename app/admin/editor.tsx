@@ -1,6 +1,7 @@
+import {gumroad,validImage} from '../../lib/product'
 ﻿import type {SupabaseClient} from '@supabase/supabase-js'
 import {useState,type FormEvent} from 'react'
-import type {Menu,Row,Kind} from './dashboard'
+import type {Entry,Menu,Row,Kind} from './dashboard'
 
 const slots=['Breakfast','Lunch','Snack','Dinner']
 function slugify(value:string){
@@ -10,15 +11,16 @@ function localDate(value:string){
  const date=new Date(value)
  return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16)
 }
-type Props={db:SupabaseClient,kind:Kind,row:Row|null,plans:Menu[],finish:(note:string)=>void,cancel:()=>void}
+type Props={db:SupabaseClient,kind:Kind,row:Row|null,plans:Menu[],posts:Entry[],finish:(note:string)=>void,cancel:()=>void}
 
-export default function Editor({db,kind,row,plans,finish,cancel}:Props){
+export default function Editor({db,kind,row,plans,posts,finish,cancel}:Props){
  const [busy,setBusy]=useState(false)
  const [error,fail]=useState('')
  const [slug,setSlug]=useState(row?.slug||'')
  const [manual,setManual]=useState(!!row)
  const [image,setImage]=useState(row?.image??4)
  const [dirty,mark]=useState(false)
+ const product=row&&'gumroad_url' in row?row:null
  const plan=row&&'meals' in row?row:null
  const post=row&&'body' in row?row:null
  const scheduled=post?.published_at&&Date.parse(post.published_at)>Date.now()?localDate(post.published_at):''
@@ -39,7 +41,20 @@ export default function Editor({db,kind,row,plans,finish,cancel}:Props){
   const base={title:get('title'),summary:get('summary'),image,slug,published}
   const date=get('schedule')
   if(published&&date&&Date.parse(date)<=Date.now()){fail('Choose a future time or clear the schedule to publish now.');return}
-  const values:Record<string,unknown>=kind==='plans'?{
+  const previews=get("previews").split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+  if(kind==='products'){
+   if((published||get('gumroad_url'))&&!gumroad.test(get('gumroad_url'))){
+    fail('Use a Gumroad product link such as https://yourstore.gumroad.com/l/guide before publishing.');return
+   }
+   if([get('cover'),...previews].some(url=>url&&!validImage(url))){
+    fail('Use public HTTPS links for cover and preview images.');return
+   }
+  }
+  const values:Record<string,unknown>=kind==='products'?{
+   ...base,description:get('description'),category:get('category'),price:get('price'),
+   cover:get('cover'),previews,gumroad_url:get('gumroad_url'),featured:form.has('featured'),
+   related:form.getAll('related')
+  }:kind==='plans'?{
    ...base,minutes:Number(get('minutes')),tag:get('tag'),
    meals:slots.map(slot=>({name:get(slot+'name'),steps:get(slot+'steps'),ingredients:get(slot+'items').split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}))
   }:{
@@ -58,14 +73,28 @@ export default function Editor({db,kind,row,plans,finish,cancel}:Props){
  }
  return <form className="editor" onSubmit={submit} onChange={()=>mark(true)}>
  <button type="button" disabled={busy} onClick={close}>← Content library</button>
- <h1>{row?'Edit':'New'} {kind==='plans'?'meal plan':'article'}</h1>
+ <h1>{row?'Edit':'New'} {kind==='plans'?'meal plan':kind==='products'?'product':'article'}</h1>
  <fieldset disabled={busy}>
  <label>Title<input required name="title" defaultValue={row?.title} onChange={e=>{if(!manual)setSlug(slugify(e.target.value))}}/></label>
  <label>URL slug<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" value={slug} onChange={e=>{setManual(true);setSlug(e.target.value)}}/></label>
  <label>Summary<textarea required name="summary" defaultValue={row?.summary} rows={3}/></label>
  <p>Cover photo</p><div className="choices">{Array.from(new Set([0,3,4,5,7,8,image])).map(id=>
  <button key={id} type="button" aria-label={'Photo '+id} aria-pressed={image===id} onClick={()=>{setImage(id);mark(true)}}><img src={'/images/'+id+'-480.webp'} alt=""/></button>)}</div>
- {kind==='posts'?<>
+ {kind==='products'?<>
+ <label>Cover image URL (overrides photo above)<input type="url" name="cover" defaultValue={product?.cover}/></label>
+ <label>Category<input required name="category" placeholder="Meal planner" defaultValue={product?.category}/></label>
+ <label>Display price including currency<input required name="price" placeholder="US$9.99" defaultValue={product?.price}/></label>
+ <label>Gumroad product URL<input type="url" name="gumroad_url" placeholder="https://yourstore.gumroad.com/l/guide" defaultValue={product?.gumroad_url}/></label>
+ <label>Description and contents<textarea name="description" rows={7} defaultValue={product?.description}/></label>
+ <label>Preview image URLs, one per line<textarea name="previews" rows={4} defaultValue={product?.previews.join('\n')}/></label>
+ <label><input type="checkbox" name="featured" defaultChecked={product?.featured}/> Feature on homepage</label>
+ <h2>Recommend on</h2>
+ {[...plans,...posts].map(item=>{
+  const type='meals' in item?'meal-plans':'blog'
+  const path='/'+type+'/'+item.slug
+  return <label key={path}><input type="checkbox" name="related" value={path} defaultChecked={product?.related.includes(path)}/> {type==='blog'?'Blog':'Plan'} · {item.title}</label>
+ })}
+ </>:kind==='posts'?<>
  <label>Author<input name="author" required defaultValue={post?.author}/></label>
  <label>Article text<textarea required rows={15} name="body" defaultValue={post?.body}/></label>
  <p>Separate paragraphs with a blank line. Start a heading with ## followed by a space.</p>

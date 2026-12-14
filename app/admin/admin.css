@@ -37,3 +37,5 @@
  .studio .tools{grid-template-columns:1fr}
 }
 
+
+.studio input[type=checkbox]{display:inline-block;width:auto;margin-right:8px;accent-color:#24563d}

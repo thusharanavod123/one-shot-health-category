@@ -37,8 +37,11 @@ try {
  $$ select current_setting('test.uid')::uuid $$;
  grant usage on schema auth to authenticated;`)
  await run('migrations/003_editors.sql')
+ await run('migrations/004_products.sql')
  await db.exec(`insert into editors select id from auth.users;
  set role authenticated;set test.uid='00000000-0000-0000-0000-000000000002';`)
+ const addProduct="insert into products(title,slug,category,summary,price) values('Guide','guide','PDF','Test','USD 5')"
+ await assert.rejects(db.exec(addProduct),{code:'42501'})
  assert.equal(await count('editors'),0)
  assert.equal(await count('posts'),0)
  assert.equal(await count('plans'),5)
@@ -53,6 +56,13 @@ try {
  await db.exec("insert into posts(slug,title,summary,body,author,image) values ('test','T','S','B','A',0)")
  assert.equal((await db.query("update posts set published=true where slug='test' returning id")).rows.length,1)
  assert.equal((await db.query("delete from posts where slug='test' returning id")).rows.length,1)
+ await db.exec(addProduct)
+ assert.equal(await count('products'),1)
+ await assert.rejects(db.exec("update products set published=true,gumroad_url='https://gumroad.com.example.com/l/a'"),{code:'23514'})
+ await db.exec("set role anon")
+ assert.equal(await count('products'),0)
+ await db.exec("set role authenticated;update products set published=true,gumroad_url='https://shop.gumroad.com/l/guide';set role anon")
+ assert.equal(await count('products'),1)
  console.log('Passed editor and non-editor access checks.')
  console.log('Passed migrations, meal validation, permissions, draft visibility, scheduling and unpublishing.')
 }finally{await db.close()}

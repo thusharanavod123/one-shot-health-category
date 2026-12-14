@@ -1,3 +1,4 @@
+import {Recommendations} from '../../shop/catalog'
 import {seo,absolute} from '../../../lib/seo'
 import Structured,{Breadcrumbs} from '../../structured'
 import {planBySlug} from '../../../lib/data'
@@ -21,7 +22,7 @@ export async function generateMetadata(props:Props){
 export default async function Day(props:Props){
  const p=await find(props)
  const items=groceries(p.meals.flatMap(m=>m.ingredients))
- return <article className="day">
+ return <><article className="day">
  <Breadcrumbs section="meal-plans" title={p.title} slug={p.slug}/>
  <Structured data={{
    '@type':'ItemList',name:p.title,description:p.summary,url:absolute('/meal-plans/'+p.slug),
@@ -43,5 +44,5 @@ export default async function Day(props:Props){
  <p className="note">Portions are examples for one adult. Adjust them to your needs. Prep times assume cooked grains and proteins and exclude overnight chilling.</p></div>
  <Checklist key={p.slug} items={items} slug={p.slug}/>
  </div>
- </article>
+ </article><Recommendations path={'/meal-plans/'+p.slug}/></>
 }

@@ -1,0 +1,44 @@
+import {Artwork} from '../catalog'
+import Link from 'next/link'
+import {notFound} from 'next/navigation'
+import {products} from '../../../lib/data'
+import {cover,validImage} from '../../../lib/product'
+import {seo} from '../../../lib/seo'
+import styles from '../shop.module.css'
+
+type Props={params:Promise<{slug:string}>}
+async function find({params}:Props){
+ const {slug}=await params
+ return (await products()).find(p=>p.slug===slug)??notFound()
+}
+export async function generateMetadata(props:Props){
+ const p=await find(props)
+ const meta=seo('/shop/'+p.slug,p.title,p.summary,p.image)
+ if(!p.cover)return meta
+ return {...meta,openGraph:{...meta.openGraph,images:[cover(p)]},twitter:{...meta.twitter,images:[cover(p)]}}
+}
+export default async function Detail(props:Props){
+ const p=await find(props)
+ const images=p.previews.filter(validImage)
+ return <>
+  <Link href="/shop">← All downloads</Link>
+  <section className={styles.detail}>
+   <Artwork p={p}/>
+   <div>
+    <span>{p.category}</span>
+    <h1>{p.title}</h1>
+    <p>{p.summary}</p>
+    <strong>{p.price}</strong>
+    {p.demo?<p className={styles.notice}>Demo product · Checkout unavailable</p>:<>
+    <a className="cta" href={p.gumroad_url} target="_blank" rel="noopener noreferrer">Buy on Gumroad ↗</a>
+    <small>Checkout opens in a new tab. Gumroad delivers your download.</small></>}
+    {p.description&&<p className={styles.description}>{p.description}</p>}
+   </div>
+  </section>
+  {!!images.length&&<section><h2>Take a look inside</h2>
+   <div className="grid">{images.map((src,i)=><a className={styles.art} href={src} key={i} target="_blank" rel="noopener noreferrer">
+    <img loading="lazy" src={src} alt={p.title+' preview '+(i+1)}/>
+   </a>)}</div>
+  </section>}
+ </>
+}

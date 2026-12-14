@@ -1,3 +1,4 @@
+import {Recommendations} from '../../shop/catalog'
 ﻿import {seo,absolute} from '../../../lib/seo'
 import Structured,{Breadcrumbs} from '../../structured'
 import Link from 'next/link'
@@ -16,7 +17,7 @@ export async function generateMetadata(props:Props){
 }
 export default async function Article(props:Props){
  const p=await find(props)
- return <article className="story">
+ return <><article className="story">
  <Breadcrumbs section="blog" title={p.title} slug={p.slug}/>
  <Structured data={{
    '@type':'BlogPosting',headline:p.title,description:p.summary,
@@ -32,5 +33,5 @@ export default async function Article(props:Props){
  {p.body.split(/\r?\n\s*\r?\n/).map((paragraph,i)=>
  paragraph.startsWith('## ')?<h2 key={i}>{paragraph.slice(3)}</h2>:<p key={i}>{paragraph}</p>)}
  {p.plans&&<Link className="cta" href={'/meal-plans/'+p.plans.slug}>{p.plans.title} →</Link>}
- </article>
+ </article><Recommendations path={'/blog/'+p.slug}/></>
 }

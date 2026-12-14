@@ -7,7 +7,7 @@ const article=seo('/blog/a-test','Test','Sample',4,post)
 assert.equal(article.openGraph.type,'article')
 assert.equal(article.openGraph.url,'https://example.org/blog/a-test')
 assert.equal(article.twitter.images[0],'https://example.org/images/4.jpg')
-assert.equal(publicPaths(sample,[post]).length,15)
+assert.equal(publicPaths(sample,[post]).length,16)
 for(const path of Object.keys(pages)){
  assert.equal(pageMeta(path).alternates.canonical,'https://example.org'+path)
 }

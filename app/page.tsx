@@ -1,3 +1,4 @@
+import {Recommendations} from './shop/catalog'
 ﻿import {plans,posts} from '../lib/data'
 import {Hero,Collection} from './ui'
 import {pageMeta,absolute} from '../lib/seo'
@@ -11,6 +12,7 @@ export default async function Home(){
   <Structured data={{'@type':'WebSite',name:'Aescend',url:absolute('/')}}/>
   <Hero plans={data}/>
   <Collection plans={data}/>
+  <Recommendations/>
   <HomeReading articles={articles}/>
  </>
 }

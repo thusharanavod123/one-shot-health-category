@@ -221,3 +221,5 @@ header{height:74px}.menu{display:block}nav{display:none}nav.visible{display:flex
  .copy .cta{font-size:14px;gap:12px}
 }
 .footerPolicy{display:flex;gap:8px 22px;flex-wrap:wrap;width:min(91%,1280px);margin:0 auto 18px;color:#eef5ee;font-size:14px}.footerPolicy a{font-weight:400;padding:6px 0}
+
+@media(min-width:961px) and (max-width:1140px){header nav{gap:18px;font-size:14px}}

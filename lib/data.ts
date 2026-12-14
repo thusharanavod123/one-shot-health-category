@@ -51,3 +51,19 @@ export const postBySlug=cache(async (slug:string):Promise<Post|null>=>{
  return data
 })
 
+
+import {gumroad,type Product} from './product'
+import {demos} from './demo-products'
+const fallback=process.env.NODE_ENV==='development'?demos:[]
+export const products=cache(async ():Promise<Product[]>=>{
+ const db=await database()
+ if(!db)return fallback
+ const {data,error}=await db.from('products')
+  .select('title,slug,summary,description,category,image,cover,previews,price,gumroad_url,related,featured')
+  .eq('published',true).order('featured',{ascending:false}).order('id',{ascending:false})
+ if(error){
+  if(error.code==='PGRST205'||error.code==='42P01')return fallback
+  throw Error(error.message)
+ }
+ return data.length?data.filter(p=>gumroad.test(p.gumroad_url)):fallback
+})

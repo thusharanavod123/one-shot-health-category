@@ -18,6 +18,7 @@ export const origin = process.env.VERCEL_ENV === 'preview'
 export const absolute=(path:string)=>origin ? origin+path : undefined
 
 export const pages={
+ '/shop':['Digital Shop','Browse PDF guides and printable meal planners from Aescend. Purchases and downloads are handled by Gumroad.',3],
  '/privacy':['Privacy Policy','Learn how Aescend handles saved plans, grocery checklists, browsing information and editor sign-ins.',0],
  '/contact':['Contact Aescend','Get in touch about a meal plan correction, website issue or privacy request.',4],
  '/disclaimer':['Nutrition Disclaimer','Read how to interpret example portions, prep times and ingredient substitutions in Aescend meal plans.',5],
@@ -49,6 +50,6 @@ export function seo(path:string,name:string,description:string,image:number,arti
  }
 }
 
-export function publicPaths(plans:{slug:string}[],posts:{slug:string}[]){
- return [...Object.keys(pages),...plans.map(p=>'/meal-plans/'+p.slug),...posts.map(p=>'/blog/'+p.slug)]
+export function publicPaths(plans:{slug:string}[],posts:{slug:string}[],products:{slug:string}[]=[]){
+ return [...Object.keys(pages),...products.map(p=>'/shop/'+p.slug),...plans.map(p=>'/meal-plans/'+p.slug),...posts.map(p=>'/blog/'+p.slug)]
 }

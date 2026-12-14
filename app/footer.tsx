@@ -22,6 +22,7 @@ export default function Footer() {
         </div>
         <div className="footerLinks">
           <h2>Explore</h2>
+          <Link href="/shop">Shop</Link>
           <Link href="/prep-guide">Prep guide</Link>
           <Link href="/meal-plans?saved=1">Saved plans</Link>
           <Link href="/meal-plans?search=1">Search plans</Link>
